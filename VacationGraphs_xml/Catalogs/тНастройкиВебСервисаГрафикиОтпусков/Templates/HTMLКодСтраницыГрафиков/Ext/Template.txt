@@ -1,0 +1,711 @@
+﻿<html><head>
+    
+<meta charset="utf-8">
+    
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+
+    <title>График отпусков</title>
+
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/2.6.10/vue.min.js"></script>
+    
+<script src="https://unpkg.com/bootstrap-vue@2.6.1/dist/bootstrap-vue.min.js"></script>
+    
+<script src="https://unpkg.com/bootstrap-vue@2.6.1/dist/bootstrap-vue-icons.min.js"></script>
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.0/axios.min.js"></script>
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.19.1/moment.min.js"></script>
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.24.0/locale/ru.js"></script>
+
+    <link type="text/css" rel="stylesheet" href="https://unpkg.com/bootstrap@4.4.1/dist/css/bootstrap.min.css">
+    <link type="text/css" rel="stylesheet" href="https://unpkg.com/bootstrap-vue@2.6.1/dist/bootstrap-vue.min.css">
+
+    
+<style>
+      .b-table-sticky-header {
+        overflow-y: auto;
+        max-height: 750px;
+      }
+
+      .cellChkbx {
+        text-align: center;
+        vertical-align: center;
+      }
+
+      .buttons {
+        margin-right: 15px;
+        margin-top: 15px;
+        margin-bottom: 15px;
+      }
+
+      .calendar-buttons {
+        float: right;
+      }
+
+      .nonclickable {
+        pointer-events: none;
+        text-align: center;
+      }
+    </style>
+  </head>
+
+  
+<body>
+    
+<div id="app">
+<div class="bv-container container-fluid">
+<div><nav class="navbar navbar-light bg-light navbar-expand">
+<h1 class="navbar-brand mb-0">График отпусков на  год </h1></nav></div> 
+<div class="row bv-row">
+<div class="col-sm-12 offset-0">
+<div role="group" class="form-row form-group" id="__BVID__4"><label for="filterInput" class="col-sm-12 col-form-label col-form-label-m text-sm-right"></label>
+<div class="bv-no-focus-ring col">
+<div role="group" class="input-group"><!---->
+<div><button type="button" disabled="disabled" class="btn buttons btn-success disabled"><svg width="1em" height="1em" viewBox="0 0 20 20" focusable="false" role="img" alt="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi-cloud-upload b-icon bi"><g><path d="M6.887 8.2l-.964-.165A2.5 2.5 0 105.5 13H8v1H5.5a3.5 3.5 0 11.59-6.95 5.002 5.002 0 119.804 1.98A2.501 2.501 0 0115.5 14H12v-1h3.5a1.5 1.5 0 00.237-2.982L14.7 9.854l.216-1.028a4 4 0 10-7.843-1.587l-.185.96z"></path><path fill-rule="evenodd" d="M7 10.854a.5.5 0 00.707 0L10 8.56l2.293 2.293a.5.5 0 00.707-.707L10.354 7.5a.5.5 0 00-.708 0L7 10.146a.5.5 0 000 .708z" clip-rule="evenodd"></path><path fill-rule="evenodd" d="M10 8a.5.5 0 01.5.5v8a.5.5 0 01-1 0v-8A.5.5 0 0110 8z" clip-rule="evenodd"></path></g></svg>
+                    Сохранить изменения
+                  </button></div> 
+<div><button type="button" class="btn buttons btn-outline-info"><svg width="1em" height="1em" viewBox="0 0 20 20" focusable="false" role="img" alt="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi-cloud-download b-icon bi"><g><path d="M6.887 7.2l-.964-.165A2.5 2.5 0 105.5 12H8v1H5.5a3.5 3.5 0 11.59-6.95 5.002 5.002 0 119.804 1.98A2.501 2.501 0 0115.5 13H12v-1h3.5a1.5 1.5 0 00.237-2.981L14.7 8.854l.216-1.028a4 4 0 10-7.843-1.587l-.185.96z"></path><path fill-rule="evenodd" d="M7 14.5a.5.5 0 01.707 0L10 16.793l2.293-2.293a.5.5 0 11.707.707l-2.646 2.647a.5.5 0 01-.708 0L7 15.207a.5.5 0 010-.707z" clip-rule="evenodd"></path><path fill-rule="evenodd" d="M10 8a.5.5 0 01.5.5v8a.5.5 0 01-1 0v-8A.5.5 0 0110 8z" clip-rule="evenodd"></path></g></svg>
+                    Перечитать данные
+                  </button></div> <input id="filterInput" type="search" placeholder="Поиск по Ф.И.О. и должности" class="buttons form-control"> <!----><!----></div><!----><!----><!----></div></div> 
+<div class="b-table-sticky-header table-responsive">
+<table id="table-vacdata" role="table" aria-busy="false" aria-colcount="0" class="table b-table table-bordered border b-table-caption-top"><!----><!----><!---->
+<tbody role="rowgroup"></tbody><!----></table></div></div></div> 
+<div class="row bv-row">
+<div class="col-sm-12 offset-0"><!----></div></div></div></div>
+
+    
+<script>
+      const app = new Vue({
+        el: '#app',
+        data: {
+          year: null,
+          yearStart: null,
+          yearEnd: null,
+          descr: null,
+          filter: 0,
+          filterNamePos: '',
+          vacData: [],
+          outlined: true,
+          bordered: true,
+          small: true,
+          weeks: [],
+          fields: [],
+          items: [],
+          vacDetailItems: [],
+          detailsItem: null,
+          vacDetailfields: [],
+          saveDisabled: true,
+          viewOnly: false,
+          prodTeam: false,
+          prodTeamSelected: null,
+          prodTeamOptions: [],
+          detailsTitle: '',
+          dismissCountDown: 0,
+          alertMessage: '',
+        },
+
+        watch: {
+          filterNamePos: function (newVal, oldVal) {
+            this.filter += 1;
+          },
+          prodTeamSelected: function (newVal, oldVal) {
+            this.filter += 1;
+          },
+        },
+
+        methods: {
+          detailsModalHandleOk(bvModalEvt) {
+            try {
+              this.checkIntervals(this.vacDetailItems);
+            } catch (e) {
+              bvModalEvt.preventDefault();
+              return;
+            }
+
+            this.vacDetailItems.forEach((vacItem) => {
+              vacItem.EndDate = moment(vacItem.EndDate).endOf('day').toDate();
+            });
+
+            this.fields.forEach((field) => {
+              if (
+                !isNaN(field.key) &&
+                !this.detailsItem.restrictedCells.find(
+                  (elt) => elt === field.key
+                )
+              ) {
+                if (this.detailsItem[field.key]) {
+                  this.detailsItem['_cellVariants'][field.key] = 'success';
+                }
+                this.detailsItem[field.key] = false;
+              }
+            });
+
+            this.vacDetailItems = this.vacDetailItems.filter((element) => {
+              return element.StartDate != null && element.EndDate != null;
+            });
+
+            this.vacDetailItems.sort((a, b) => {
+              return a.StartDate - b.StartDate;
+            });
+
+            this.detailsItem.vacDates = this.vacDetailItems.slice();
+            let newYearWeek = moment(this.yearStart).week();
+            let intervalStart = null;
+            let intervalEnd = null;
+            moment.locale('ru');
+
+            this.detailsItem.vacDates.forEach((element) => {
+              intervalStart = moment(element.StartDate).week();
+              intervalEnd = moment(element.EndDate).week();
+
+              if (newYearWeek > 1) {
+                intervalStart =
+                  intervalStart == newYearWeek ? 1 : intervalStart + 1;
+                intervalEnd = intervalEnd == newYearWeek ? 1 : intervalEnd + 1;
+              }
+
+              let elName = '';
+              for (let i = intervalStart; i <= intervalEnd; i++) {
+                elName = i.toString();
+
+                if (
+                  this.detailsItem.restrictedCells.find((elt) => elt === elName)
+                ) {
+                  continue;
+                }
+
+                this.detailsItem[elName] = true;
+                this.detailsItem.modified = true;
+                if (!element.DocPosted) {
+                  this.detailsItem['_cellVariants'][elName] = 'success';
+                  this.saveDisabled = false;
+                }
+              }
+            });
+          },
+
+          onRowClicked(row, index, event) {
+            let deltaIdx;
+            if (this.viewOnly) {
+              return;
+            }
+
+            if (this.prodTeam) {
+              deltaIdx = 3;
+            } else {
+              deltaIdx = 2;
+            }
+
+            let cellId = event.target.cellIndex - deltaIdx;
+
+            if (
+              isNaN(cellId) ||
+              cellId < 1 ||
+              row.restrictedCells.find((elt) => elt === cellId.toString())
+            ) {
+              return;
+            }
+
+            row[cellId] = !row[cellId];
+            row.modified = true;
+            row['_cellVariants'][cellId] = 'success';
+            this.saveDisabled = false;
+
+            if (row[cellId]) {
+              this.addWeekToIntervals(row, cellId);
+            } else {
+              this.removeWeekFromIntervals(row, cellId);
+            }
+
+            row.vacDates.sort((a, b) => {
+              return a.StartDate - b.StartDate;
+            });
+          },
+
+          addWeekToIntervals(row, cellId) {
+            let startOfInterval = moment(this.year, 'YYYY')
+              .add(cellId - 1, 'weeks')
+              .startOf('isoweek')
+              .toDate();
+            startOfInterval =
+              startOfInterval < this.yearStart
+                ? this.yearStart
+                : startOfInterval;
+            let endOfInterval = moment(this.year, 'YYYY')
+              .add(cellId - 1, 'weeks')
+              .endOf('isoweek')
+              .toDate();
+            endOfInterval =
+              endOfInterval > this.yearEnd ? this.yearEnd : endOfInterval;
+
+            let itemElement = {
+              StartDate: startOfInterval,
+              EndDate: endOfInterval,
+              DocPosted: false,
+            };
+            row.vacDates.push(itemElement);
+          },
+
+          removeWeekFromIntervals(row, cellId) {
+            //sweep line algorithm
+            let combinedArray = [];
+            let startOfInterval = moment(this.year, 'YYYY')
+              .add(cellId - 1, 'weeks')
+              .startOf('isoweek')
+              .add(-1, 'd')
+              .toDate();
+            startOfInterval =
+              startOfInterval < this.yearStart
+                ? this.yearStart
+                : startOfInterval;
+
+            let endOfInterval = moment(this.year, 'YYYY')
+              .add(cellId - 1, 'weeks')
+              .endOf('isoweek')
+              .startOf('day')
+              .toDate();
+            endOfInterval =
+              endOfInterval > this.yearEnd ? this.yearEnd : endOfInterval;
+            endOfInterval = moment(endOfInterval).add(1, 'd').toDate();
+
+            combinedArray.push({
+              value: startOfInterval,
+              start: true,
+              inclusion: false,
+            });
+            combinedArray.push({
+              value: endOfInterval,
+              start: false,
+              inclusion: false,
+            });
+
+            row.vacDates.forEach((element) => {
+              combinedArray.push({
+                value: element.StartDate,
+                start: true,
+                inclusion: true,
+              });
+
+              combinedArray.push({
+                value: element.EndDate,
+                start: false,
+                inclusion: true,
+              });
+            });
+
+            let include = 0;
+            let exclude = 0;
+            let openRange = 0;
+
+            let startDate = null;
+            let endDate = null;
+            let resultArray = [];
+
+            combinedArray.sort(function (a, b) {
+              return a.value - b.value;
+            });
+
+            combinedArray.forEach((element) => {
+              if (element.start && element.inclusion) {
+                include = 1;
+              } else if (!element.start && element.inclusion) {
+                include = 0;
+              } else if (element.start && !element.inclusion) {
+                exclude = 1;
+              } else if (!element.start && !element.inclusion) {
+                exclude = 0;
+              }
+
+              if (include == 1 && exclude == 0 && openRange == 0) {
+                startDate = element.value;
+                openRange = 1;
+              } else if (
+                (include == 1 && exclude == 1 && openRange == 1) ||
+                (include == 0 && exclude == 0 && openRange == 1)
+              ) {
+                endDate = element.value;
+                let itemElement = {
+                  StartDate: startDate,
+                  EndDate: endDate,
+                  DocPosted: false,
+                };
+                resultArray.push(itemElement);
+                startDate = null;
+                endDate = null;
+                openRange = 0;
+              }
+            });
+            row.vacDates = resultArray.slice();
+          },
+
+          checkIntervals(vacDatesArray) {
+            if (
+              vacDatesArray.find((element) => {
+                return element.StartDate > element.EndDate;
+              })
+            ) {
+              this.alertMessage =
+                'Исправьте ошибки в интервалах и попробуйте снова.';
+              this.dismissCountDown = 7;
+              throw 'Interval error';
+            }
+
+            let tempVacDatesArray = vacDatesArray.filter((element) => {
+              return element.StartDate != null && element.EndDate != null;
+            });
+
+            tempVacDatesArray.sort((a, b) => {
+              return a.StartDate - b.StartDate;
+            });
+
+            for (let index1 = 0; index1 < tempVacDatesArray.length; index1++) {
+              for (
+                let index2 = index1 + 1;
+                index2 < tempVacDatesArray.length;
+                index2++
+              ) {
+                if (
+                  (tempVacDatesArray[index1].StartDate >=
+                    tempVacDatesArray[index2].StartDate &&
+                    tempVacDatesArray[index1].StartDate <=
+                      tempVacDatesArray[index2].EndDate) ||
+                  (tempVacDatesArray[index1].EndDate >=
+                    tempVacDatesArray[index2].StartDate &&
+                    tempVacDatesArray[index1].EndDate <=
+                      tempVacDatesArray[index2].EndDate) ||
+                  tempVacDatesArray[index1].EndDate >
+                    tempVacDatesArray[index2].EndDate
+                ) {
+                  this.alertMessage =
+                    'Обнаружены пересекающиеся интервалы! Исправьте ошибки и попробуйте снова.';
+                  this.dismissCountDown = 7;
+                  throw 'Interval intersection error';
+                }
+              }
+            }
+          },
+
+          addDetailRow() {
+            if (this.viewOnly) {
+              return;
+            }
+            let itemElement = {
+              StartDate: null,
+              EndDate: null,
+              DocPosted: false,
+            };
+
+            this.vacDetailItems.push(itemElement);
+          },
+
+          deleteDetailRow(item, index) {
+            item.StartDate = null;
+            item.EndDate = null;
+          },
+
+          showDetails(item, index) {
+            this.detailsTitle =
+              item.fullName +
+              ', график отпусков' +
+              (this.viewOnly ? ' (только просмотр)' : '');
+            this.detailsItem = item;
+            this.vacDetailItems = [];
+
+            item.vacDates.forEach((element) => {
+              let itemElement = {
+                StartDate: element.StartDate,
+                EndDate: element.EndDate,
+                DocPosted: element.DocPosted,
+              };
+              this.vacDetailItems.push(itemElement);
+            });
+            this.$refs['details-modal'].show();
+          },
+
+          filterItems(row, filter) {
+            if (this.filterNamePos != '') {
+              if (
+                !(
+                  row.fullName.includes(this.filterNamePos) ||
+                  row.position.includes(this.filterNamePos)
+                )
+              ) {
+                return false;
+              }
+            }
+            if (this.prodTeamSelected != null) {
+              if (row.productTeam != this.prodTeamSelected) {
+                return false;
+              }
+            }
+            return true;
+          },
+
+          refreshData() {
+            this.year = null;
+            this.yearStart = null;
+            this.yearEnd = null;
+            this.descr = null;
+            this.filter = 0;
+            this.filterNamePos = '';
+            this.vacData = [];
+            this.outlined = true;
+            this.bordered = true;
+            this.small = true;
+            this.weeks = [];
+            this.fields = [];
+            this.items = [];
+            this.vacDetailItems = [];
+            this.detailsItem = null;
+            this.vacDetailfields = [];
+            this.saveDisabled = true;
+            this.viewOnly = false;
+            this.prodTeam = false;
+            this.prodTeamSelected = null;
+            this.prodTeamOptions = [];
+            this.detailsTitle = '';
+            this.dismissCountDown = 0;
+            this.alertMessage = '';
+
+            this.initState();
+          },
+
+          initState() {
+            axios
+              .get('http://127.0.0.1:80/hrws/hs/VacSched/from1s/~key~/~year~')
+              .then((response) => {
+                return response.data;
+              })
+              .then((jsonData) => {
+                this.prodTeam = jsonData.prodTeam;
+                this.prodTeamOptions = jsonData.ProdTeamsArray;
+                this.viewOnly = jsonData.ViewOnly == 1;
+                this.descr = jsonData.Descr;
+                moment.locale('ru');
+                this.year = new Date(
+                  jsonData.PlanningYear.slice(0, 4)
+                ).getFullYear();
+                this.yearStart = moment(this.year, 'YYYY')
+                  .startOf('year')
+                  .toDate();
+                this.yearEnd = moment(this.year, 'YYYY').endOf('year').toDate();
+                let startDate = moment(this.year, 'YYYY').startOf('year');
+                let endOfweek = moment(this.year, 'YYYY')
+                  .startOf('year')
+                  .endOf('isoWeek');
+                let endDate = moment(this.year, 'YYYY').endOf('year');
+                let labelPrefix = null;
+                this.weeks = [];
+
+                while (startDate <= endDate) {
+                  if (
+                    startDate.toDate().getDate() >
+                    (endOfweek < endDate ? endOfweek : endDate)
+                      .toDate()
+                      .getDate()
+                  ) {
+                    labelPrefix =
+                      startDate.clone().add(1, 'months').format('MMMM') + '\n';
+                  } else if (startDate.toDate().getDate() === 1) {
+                    labelPrefix = startDate.format('MMMM') + '\n';
+                  } else {
+                    labelPrefix = '\n';
+                  }
+                  this.weeks.push({
+                    label:
+                      labelPrefix +
+                      startDate.format('DD.MM') +
+                      '-' +
+                      (endOfweek < endDate ? endOfweek : endDate).format(
+                        'DD.MM'
+                      ),
+                    start: startDate.toDate(),
+                    end:
+                      endOfweek < endDate
+                        ? endOfweek.toDate()
+                        : endDate.toDate(),
+                  });
+
+                  startDate = startDate.startOf('isoWeek').add(1, 'w');
+                  endOfweek = endOfweek.add(1, 'w');
+                }
+
+                this.fields = [];
+                this.fields.push(
+                  {
+                    key: '_id',
+                    label: '№',
+                    sortable: true,
+                  },
+                  {
+                    key: 'fullName',
+                    label: 'Ф.И.О.',
+                    stickyColumn: true,
+                    sortable: true,
+                  },
+                  {
+                    key: 'position',
+                    label: 'Должность',
+                    sortable: true,
+                  }
+                );
+
+                if (this.prodTeam) {
+                  this.fields.push({
+                    key: 'productTeam',
+                    label: 'Продуктовая команда',
+                    sortable: true,
+                  });
+                }
+
+                this.weeks.forEach((element) => {
+                  this.fields.push({
+                    key: (this.weeks.indexOf(element) + 1).toString(),
+                    label: element.label,
+                    sortable: true,
+                  });
+                });
+                this.vacData = jsonData.DataArray;
+                let i = 1;
+                let newYearWeek = moment(this.yearStart).week();
+                this.vacData.forEach((element) => {
+                  let itemElement = {
+                    _id: i++,
+                    fullName: element.Employee,
+                    position: element.Position,
+                    employeeId: element.EmployeeId,
+                    modified: false,
+                    _rowVariant: '',
+                    restrictedCells: [],
+                    productTeam: element.ProductTeam,
+                    vacDates: element.VacDates,
+                  };
+                  itemElement['_cellVariants'] = {};
+                  this.fields.forEach((field) => {
+                    if (!isNaN(field.key)) {
+                      itemElement[field.key] = false;
+                    }
+                  });
+
+                  element.VacDates.forEach((vacElement) => {
+                    let intervalStart = moment(
+                      new Date(vacElement.StartDate)
+                    ).week();
+                    let intervalEnd = moment(
+                      new Date(vacElement.EndDate)
+                    ).week();
+
+                    if (newYearWeek > 1) {
+                      intervalStart =
+                        intervalStart == newYearWeek ? 1 : intervalStart + 1;
+                      intervalEnd =
+                        intervalEnd == newYearWeek ? 1 : intervalEnd + 1;
+                    }
+
+                    let elName = '';
+                    for (let i = intervalStart; i <= intervalEnd; i++) {
+                      elName = i.toString();
+                      itemElement[elName] = true;
+                      if (vacElement.DocPosted) {
+                        itemElement['_cellVariants'][elName] = 'secondary';
+                        itemElement['restrictedCells'].push(elName);
+                      }
+                    }
+                  });
+
+                  itemElement.vacDates.forEach((vacDate) => {
+                    vacDate.StartDate = moment(new Date(vacDate.StartDate))
+                      .startOf('day')
+                      .toDate();
+                    vacDate.EndDate = moment(new Date(vacDate.EndDate))
+                      .endOf('day')
+                      .toDate();
+                  });
+
+                  this.items.push(itemElement);
+                });
+
+                this.vacDetailfields.push(
+                  {
+                    key: 'startDate',
+                    label: 'Дата начала',
+                  },
+                  {
+                    key: 'endDate',
+                    label: 'Дата окончания',
+                  },
+                  {
+                    key: 'controls',
+                    label: '',
+                  }
+                );
+              });
+          },
+
+          saveData() {
+            let resultArray = [];
+            let filteredItems = this.items.filter((element) => {
+              return element.modified;
+            });
+
+            filteredItems.forEach((filteredElement) => {
+              let intervalElementsArray = filteredElement.vacDates.filter(
+                (intevalElement) => {
+                  return !intevalElement.DocPosted;
+                }
+              );
+
+              let intervalsResult = [];
+              intervalElementsArray.forEach((iElement) => {
+                intervalsResult.push({
+                  StartDate: moment(iElement.StartDate)
+                    .startOf('day')
+                    .toDate()
+                    .toISOString(),
+                  EndDate: moment(iElement.EndDate)
+                    .startOf('day')
+                    .toDate()
+                    .toISOString(),
+                });
+              });
+              resultArray.push({
+                id: filteredElement.employeeId,
+                intervals: intervalsResult,
+              });
+            });
+
+            let config = {
+              params: {
+                vacData: {
+                  vacArray: resultArray,
+                },
+              },
+            };
+
+            axios
+              .get(
+                'http://127.0.0.1:80/hrws/hs/VacSched/to1s/~key~/~year~',
+                config
+              )
+              .then(function (response) {
+                alert('Данные сохранены в ЗУП');
+              })
+              .catch(function (error) {
+                console.log(error);
+                alert('Не удалось сохранить данные.');
+              });
+          },
+        },
+
+        created() {
+          this.initState();
+        },
+      });
+    </script>
+  
+
+</body></html>

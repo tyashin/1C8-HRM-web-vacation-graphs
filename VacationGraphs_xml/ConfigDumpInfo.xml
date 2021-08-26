@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ConfigDumpInfo xmlns="http://v8.1c.ru/8.3/xcf/dumpinfo" xmlns:xen="http://v8.1c.ru/8.3/xcf/enums" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" format="Hierarchical" version="2.11">
+	<ConfigVersions>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков" id="16ee3f06-ec70-4680-9482-7f508e9d2900" configVersion="c483fa8c0c15094d8a750704ed89642b00000000">
+			<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Attribute.ДатаЗапретаРедактированияДень" id="1be6e6d5-7dd4-427a-99d9-ef758b52ec24"/>
+			<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.TabularSection.ДобавляемыеИУдаляемыеСотрудники.Attribute.ДобавитьУдалить" id="2cecee02-40b5-4a27-9a87-6805b7bc7e91"/>
+			<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.TabularSection.ПодразделенияИспользуемыеWS.Attribute.Подразделение" id="3bf1d9cc-e100-4d16-a8f2-36f2f6870d45"/>
+			<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Attribute.HTMLКодСтраницыГрафиков" id="4bcffe0c-dc52-495e-a504-22d322f45dcc"/>
+			<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Attribute.ДатаЗапретаРедактированияМесяц" id="66d00e37-7bbb-45d2-a781-aa62a0119443"/>
+			<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.TabularSection.ДобавляемыеИУдаляемыеСотрудники.Attribute.Сотрудник" id="6c056688-a857-4d1e-b2c8-e3fb817c1ad6"/>
+			<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Attribute.ПолеПродуктоваяКоманда" id="b1a6f4bd-1596-4ab1-a7e8-ef3d25c1f000"/>
+			<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.TabularSection.ДобавляемыеИУдаляемыеСотрудники" id="c9c9deb3-6132-4a9f-9c9e-aaab8376e5c6"/>
+			<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Attribute.ИспользоватьНастройку" id="d2c917d7-6352-441a-982f-15ee9a7249e4"/>
+			<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.TabularSection.ПодразделенияИспользуемыеWS" id="eed30c7a-2c5b-4041-934d-ca99151d2a5a"/>
+		</Metadata>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Form.ФормаСписка" id="0c9962dd-f5b3-4f43-a581-65467abb365d" configVersion="7f67629ef8166847a96542f275968b7200000000"/>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Form.ФормаСписка.Form" id="0c9962dd-f5b3-4f43-a581-65467abb365d.0" configVersion="90b04c3b28887f4191b3def1e9d0196200000000"/>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Form.ФормаСписка.Help" id="0c9962dd-f5b3-4f43-a581-65467abb365d.1" configVersion="4ac6cb67fec58147a697919684c0d78c00000000"/>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Form.ФормаЭлемента" id="89ae3547-ec4d-4b16-9d09-aa6bac0a12de" configVersion="8985d4adc6b90743a08a8493f522197f00000000"/>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Form.ФормаЭлемента.Form" id="89ae3547-ec4d-4b16-9d09-aa6bac0a12de.0" configVersion="7dd45d8009f8bf4683b330729045d34500000000"/>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Form.ФормаЭлемента.Help" id="89ae3547-ec4d-4b16-9d09-aa6bac0a12de.1" configVersion="aa3c40fca258c047b62c1bbefaaa03ea00000000"/>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Help" id="16ee3f06-ec70-4680-9482-7f508e9d2900.1" configVersion="0fbbdabf4cc77b46b362a6382713339a00000000"/>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.ManagerModule" id="16ee3f06-ec70-4680-9482-7f508e9d2900.3" configVersion="50b16e15a6629949adf79e56b69c49b400000000"/>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.ObjectModule" id="16ee3f06-ec70-4680-9482-7f508e9d2900.0" configVersion="e6b97f7f133fdb4290f9372632cd32a800000000"/>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Predefined" id="16ee3f06-ec70-4680-9482-7f508e9d2900.1c" configVersion="2cc097fc6fa35e46abf9bfdf9a7d0f2500000000"/>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Template.HTMLКодСтраницыГрафиков" id="30d70cee-564b-4d19-a179-545d80b07b30" configVersion="19a0553231858c4193beb643f2b77ae600000000"/>
+		<Metadata name="Catalog.тНастройкиВебСервисаГрафикиОтпусков.Template.HTMLКодСтраницыГрафиков.Template" id="30d70cee-564b-4d19-a179-545d80b07b30.0" configVersion="dcf2be88e1997e4ebec12702091fb56700000000"/>
+		<Metadata name="CommonCommand.тОткрытьСписокГрафиковОтпусков" id="b3ff0baa-51dd-46ad-b6e1-2ff8f06ccbb2" configVersion="f0cb5976cd9be44398dde6092e694dbe00000000"/>
+		<Metadata name="CommonCommand.тОткрытьСписокГрафиковОтпусков.CommandModule" id="b3ff0baa-51dd-46ad-b6e1-2ff8f06ccbb2.2" configVersion="a6a24aaab9f0bc44ba204d91523e3d7200000000"/>
+		<Metadata name="CommonCommand.тОткрытьСписокГрафиковОтпусков.Help" id="b3ff0baa-51dd-46ad-b6e1-2ff8f06ccbb2.1" configVersion="937edf34ec8294418110b3a8bfae04ff00000000"/>
+		<Metadata name="CommonCommand.тОткрытьСправочникСотрудники" id="4040b147-0922-4e95-819f-455a0f4fb5f8" configVersion="376a37714e012e4ea64828f840423c2000000000"/>
+		<Metadata name="CommonCommand.тОткрытьСправочникСотрудники.CommandModule" id="4040b147-0922-4e95-819f-455a0f4fb5f8.2" configVersion="42bdcd93982065418ba07107f97155d600000000"/>
+		<Metadata name="CommonCommand.тОткрытьСправочникСотрудники.Help" id="4040b147-0922-4e95-819f-455a0f4fb5f8.1" configVersion="bdbaed01ecba1a43b89b0196ba331afb00000000"/>
+		<Metadata name="CommonPicture.тОтпуск" id="72249ef9-da9e-429e-ac43-0fe6b6924309" configVersion="c35763ed1ee4594f8b3d3c409b3eb2a800000000"/>
+		<Metadata name="CommonPicture.тОтпуск.Picture" id="72249ef9-da9e-429e-ac43-0fe6b6924309.0" configVersion="585c1526bffbfa4891f963a68ea1e76200000000"/>
+		<Metadata name="Configuration.Конфигурация" id="daa09d7a-ae7d-4e08-b2d0-750f80c0a3e2" configVersion="51a871a6d37c4c45b87af05e0d67f64800000000"/>
+		<Metadata name="HTTPService.тГрафикиОтпусков" id="89c6deda-8ebf-46b4-9ea6-aa6f279633cd" configVersion="f2b44a62ef1ed540afc2a80b416f05d200000000">
+			<Metadata name="HTTPService.тГрафикиОтпусков.URLTemplate.ПолучениеГрафиковИз1С.Method.ПолучитьДанныеГрафикаОтпусковИз1С" id="0a7cfa7d-c974-42aa-bb54-4cfa32d6cdbe"/>
+			<Metadata name="HTTPService.тГрафикиОтпусков.URLTemplate.ВебСтраницаГрафиков.Method.ПолучитьСтраницуРедактированияГрафиков" id="187fc8f1-21fb-40e0-98c9-dddd0ec0b6a6"/>
+			<Metadata name="HTTPService.тГрафикиОтпусков.URLTemplate.ОтправкаГрафиковВ1С.Method.ОтправитьДанныеГрафикаОтпусковВ1С" id="446a110b-c921-4623-8add-e9c5f7ff95c4"/>
+			<Metadata name="HTTPService.тГрафикиОтпусков.URLTemplate.ПолучениеГрафиковИз1С" id="6214e0c4-0254-47f8-8a8d-ea23549d44f6"/>
+			<Metadata name="HTTPService.тГрафикиОтпусков.URLTemplate.ВебСтраницаГрафиков" id="bf39eb47-06bc-431c-a881-ff1980461833"/>
+			<Metadata name="HTTPService.тГрафикиОтпусков.URLTemplate.ОтправкаГрафиковВ1С" id="d4c9ee93-11ea-4e88-a52b-c613ebf117f3"/>
+		</Metadata>
+		<Metadata name="HTTPService.тГрафикиОтпусков.Module" id="89c6deda-8ebf-46b4-9ea6-aa6f279633cd.0" configVersion="ce6647cbd206a64196e0703969fddee100000000"/>
+		<Metadata name="Language.Русский" id="8dd5f014-0ac7-4739-aff3-136fd67d751c" configVersion="56b3dc23be69f64199e40c20cc11734800000000"/>
+		<Metadata name="Role.тИспользованиеВебСервисаГрафикиОтпусков" id="f4196e08-992a-4440-ad9f-8d259c05521c" configVersion="e5a6ce0288440c448b512be6b604d5b900000000"/>
+		<Metadata name="Role.тИспользованиеВебСервисаГрафикиОтпусков.Rights" id="f4196e08-992a-4440-ad9f-8d259c05521c.0" configVersion="e6c05d1026fe164e83e8a342ad065f4000000000"/>
+		<Metadata name="Subsystem.тВебГрафикиОтпусков" id="b5af695e-6ece-421b-8a4f-3af66292e103" configVersion="9271659fedc82b41ac15817bae0983be00000000"/>
+		<Metadata name="Subsystem.тВебГрафикиОтпусков.CommandInterface" id="b5af695e-6ece-421b-8a4f-3af66292e103.1" configVersion="f186803345c4fd41b55456255a354a6700000000"/>
+		<Metadata name="Subsystem.тВебГрафикиОтпусков.Help" id="b5af695e-6ece-421b-8a4f-3af66292e103.0" configVersion="564284ef718d274f86671a290a4f0aff00000000"/>
+	</ConfigVersions>
+</ConfigDumpInfo>
