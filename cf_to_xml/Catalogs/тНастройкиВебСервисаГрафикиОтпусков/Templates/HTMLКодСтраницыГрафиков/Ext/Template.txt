@@ -1,0 +1,924 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+
+    <title>График отпусков</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/2.6.10/vue.min.js"></script>
+    <script src="https://unpkg.com/bootstrap-vue@2.6.1/dist/bootstrap-vue.min.js"></script>
+    <script src="https://unpkg.com/bootstrap-vue@2.6.1/dist/bootstrap-vue-icons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.0/axios.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.19.1/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.24.0/locale/ru.js"></script>
+
+    <link
+      type="text/css"
+      rel="stylesheet"
+      href="https://unpkg.com/bootstrap@4.4.1/dist/css/bootstrap.min.css"
+    />
+    <link
+      type="text/css"
+      rel="stylesheet"
+      href="https://unpkg.com/bootstrap-vue@2.6.1/dist/bootstrap-vue.min.css"
+    />
+
+    <style>
+      .b-table-sticky-header {
+        overflow-y: auto;
+        max-height: 750px;
+      }
+
+      .cellChkbx {
+        text-align: center;
+        vertical-align: center;
+      }
+
+      .buttons {
+        margin-right: 15px;
+        margin-top: 15px;
+        margin-bottom: 15px;
+      }
+
+      .calendar-buttons {
+        float: right;
+      }
+
+      .nonclickable {
+        pointer-events: none;
+        text-align: center;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="app">
+      <b-container fluid class="bv-container">
+        <div>
+          <b-navbar type="light" variant="light">
+            <b-navbar-brand tag="h1" class="mb-0"
+              >График отпусков на {{ year }} год {{ descr }}</b-navbar-brand
+            >
+          </b-navbar>
+        </div>
+
+        <b-row class="bv-row">
+          <b-col sm="12" offset="0">
+            <b-form-group
+              label-cols-sm="12"
+              label-align-sm="right"
+              label-size="m"
+              label-for="filterInput"
+            >
+              <b-input-group>
+                <div>
+                  <b-button
+                    class="buttons"
+                    :disabled="saveDisabled"
+                    variant="success"
+                    @click="saveData"
+                  >
+                    <b-icon icon="cloud-upload" aria-hidden="true"></b-icon>
+                    Сохранить изменения
+                  </b-button>
+                </div>
+                <div>
+                  <b-button
+                    class="buttons"
+                    variant="outline-info"
+                    @click="refreshData"
+                  >
+                    <b-icon icon="cloud-download" aria-hidden="true"></b-icon>
+                    Перечитать данные
+                  </b-button>
+                </div>
+
+                <b-form-input
+                  class="buttons"
+                  v-model="filterNamePos"
+                  type="search"
+                  id="filterInput"
+                  placeholder="Поиск по Ф.И.О. и должности"
+                >
+                </b-form-input>
+
+                <b-form-select
+                  v-if="prodTeam"
+                  v-model="prodTeamSelected"
+                  :options="prodTeamOptions"
+                  class="buttons"
+                >
+                  <template v-slot:first>
+                    <b-form-select-option :value="null"
+                      >-- Отбор по продуктовой команде --</b-form-select-option
+                    >
+                  </template>
+                </b-form-select>
+              </b-input-group>
+            </b-form-group>
+            <b-table
+              id="table-vacdata"
+              ref="table"
+              @row-clicked="onRowClicked"
+              responsive
+              :items="items"
+              hover
+              caption-top
+              head-variant="light"
+              sticky-header
+              outlined
+              bordered
+              :fields="fields"
+              :filter="filter"
+              :filter-function="filterItems"
+            >
+              <template v-slot:cell()="cell">
+                <div class="nonclickable" v-if="typeof cell.value == 'boolean'">
+                  <div v-if="cell.value == true">
+                    <p class="h4 mb-2">
+                      <b-icon icon="check" variant="dark"></b-icon>
+                    </p>
+                  </div>
+                </div>
+                <div v-else>{{ cell.value }}</div>
+              </template>
+
+              <template v-slot:cell(fullName)="row">
+                {{ row.value }}
+                <b-button
+                  class="calendar-buttons"
+                  @click="showDetails(row.item, row.index)"
+                  size="sm"
+                  variant="light"
+                >
+                  <b-icon icon="calendar" variant="info"></b-icon>
+                </b-button>
+              </template>
+            </b-table>
+          </b-col>
+        </b-row>
+        <b-row class="bv-row">
+          <b-col sm="12" offset="0">
+            <b-modal
+              @hidden="dismissCountDown = 0"
+              @ok="detailsModalHandleOk"
+              size="lg"
+              no-fade
+              header-bg-variant="secondary"
+              footer-bg-variant="secondary"
+              body-bg-variant="light"
+              header-text-variant="light"
+              cancel-title="Отмена"
+              centered
+              ref="details-modal"
+              ok-variant="success"
+              content-class="shadow"
+              :ok-disabled="viewOnly"
+              :title="detailsTitle"
+            >
+              <b-container fluid>
+                <div>
+                  <b-alert
+                    :show="dismissCountDown"
+                    variant="danger"
+                    dismissible
+                    @dismissed="dismissCountDown = 0"
+                    >{{ alertMessage }}</b-alert
+                  >
+                </div>
+                <b-row class="detailed-view-row">
+                  <b-col sm="12" offset="0">
+                    <b-table
+                      id="tableDet"
+                      ref="table_details"
+                      :items="vacDetailItems"
+                      head-variant="light"
+                      outlined
+                      borderless
+                      :fields="vacDetailfields"
+                      small
+                    >
+                      <template v-slot:cell(startDate)="row">
+                        <b-form-datepicker
+                          :date-format-options="{
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          }"
+                          :state="
+                            row.item.StartDate == null ||
+                            row.item.EndDate == null
+                              ? null
+                              : row.item.StartDate <= row.item.EndDate
+                          "
+                          :min="yearStart"
+                          :max="yearEnd"
+                          label-no-date-selected="выберите дату"
+                          label-help=""
+                          start-weekday="1"
+                          v-model="row.item.StartDate"
+                          :readonly="row.item.DocPosted || viewOnly"
+                          value-as-date
+                          placeholder="с"
+                        >
+                        </b-form-datepicker>
+                      </template>
+
+                      <template v-slot:cell(endDate)="row">
+                        <b-form-datepicker
+                          :date-format-options="{
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          }"
+                          :state="
+                            row.item.StartDate == null ||
+                            row.item.EndDate == null
+                              ? null
+                              : row.item.StartDate <= row.item.EndDate
+                          "
+                          :min="yearStart"
+                          :max="yearEnd"
+                          label-no-date-selected="выберите дату"
+                          label-help=""
+                          start-weekday="1"
+                          v-model="row.item.EndDate"
+                          :readonly="row.item.DocPosted || viewOnly"
+                          value-as-date
+                          placeholder="по"
+                        >
+                        </b-form-datepicker>
+                      </template>
+
+                      <template v-slot:cell(controls)="row">
+                        <b-button
+                          :disabled="row.item.DocPosted || viewOnly"
+                          variant="light"
+                          @click="deleteDetailRow(row.item, row.index)"
+                        >
+                          <p class="h5 mb-0">
+                            <b-icon icon="backspace" variant="danger"></b-icon>
+                          </p>
+                        </b-button>
+                      </template>
+                    </b-table>
+                  </b-col>
+                </b-row>
+
+                <b-row class="bv-row" align-v="center" align-h="start">
+                  <b-col>
+                    <b-button
+                      variant="outline-primary"
+                      :disabled="viewOnly"
+                      @click="addDetailRow"
+                    >
+                      <p class="h5 mb-0">
+                        <b-icon icon="plus" variant="outline-primary"></b-icon>
+                      </p>
+                    </b-button>
+                  </b-col>
+                </b-row>
+              </b-container>
+            </b-modal>
+          </b-col>
+        </b-row>
+      </b-container>
+    </div>
+
+    <script>
+      const app = new Vue({
+        el: '#app',
+        data: {
+          year: null,
+          yearStart: null,
+          yearEnd: null,
+          descr: null,
+          filter: 0,
+          filterNamePos: '',
+          vacData: [],
+          outlined: true,
+          bordered: true,
+          small: true,
+          weeks: [],
+          fields: [],
+          items: [],
+          vacDetailItems: [],
+          detailsItem: null,
+          vacDetailfields: [],
+          saveDisabled: true,
+          viewOnly: false,
+          prodTeam: false,
+          prodTeamSelected: null,
+          prodTeamOptions: [],
+          detailsTitle: '',
+          dismissCountDown: 0,
+          alertMessage: '',
+        },
+
+        watch: {
+          filterNamePos: function (newVal, oldVal) {
+            this.filter += 1;
+          },
+          prodTeamSelected: function (newVal, oldVal) {
+            this.filter += 1;
+          },
+        },
+
+        methods: {
+          detailsModalHandleOk(bvModalEvt) {
+            try {
+              this.checkIntervals(this.vacDetailItems);
+            } catch (e) {
+              bvModalEvt.preventDefault();
+              return;
+            }
+
+            this.vacDetailItems.forEach((vacItem) => {
+              vacItem.EndDate = moment(vacItem.EndDate).endOf('day').toDate();
+            });
+
+            this.fields.forEach((field) => {
+              if (
+                !isNaN(field.key) &&
+                !this.detailsItem.restrictedCells.find(
+                  (elt) => elt === field.key
+                )
+              ) {
+                if (this.detailsItem[field.key]) {
+                  this.detailsItem['_cellVariants'][field.key] = 'success';
+                }
+                this.detailsItem[field.key] = false;
+              }
+            });
+
+            this.vacDetailItems = this.vacDetailItems.filter((element) => {
+              return element.StartDate != null && element.EndDate != null;
+            });
+
+            this.vacDetailItems.sort((a, b) => {
+              return a.StartDate - b.StartDate;
+            });
+
+            this.detailsItem.vacDates = this.vacDetailItems.slice();
+            let newYearWeek = moment(this.yearStart).week();
+            let intervalStart = null;
+            let intervalEnd = null;
+            moment.locale('ru');
+
+            this.detailsItem.vacDates.forEach((element) => {
+              intervalStart = moment(element.StartDate).week();
+              intervalEnd = moment(element.EndDate).week();
+
+              if (newYearWeek > 1) {
+                intervalStart =
+                  intervalStart == newYearWeek ? 1 : intervalStart + 1;
+                intervalEnd = intervalEnd == newYearWeek ? 1 : intervalEnd + 1;
+              }
+
+              let elName = '';
+              for (let i = intervalStart; i <= intervalEnd; i++) {
+                elName = i.toString();
+
+                if (
+                  this.detailsItem.restrictedCells.find((elt) => elt === elName)
+                ) {
+                  continue;
+                }
+
+                this.detailsItem[elName] = true;
+                this.detailsItem.modified = true;
+                if (!element.DocPosted) {
+                  this.detailsItem['_cellVariants'][elName] = 'success';
+                  this.saveDisabled = false;
+                }
+              }
+            });
+          },
+
+          onRowClicked(row, index, event) {
+            let deltaIdx;
+            if (this.viewOnly) {
+              return;
+            }
+
+            if (this.prodTeam) {
+              deltaIdx = 3;
+            } else {
+              deltaIdx = 2;
+            }
+
+            let cellId = event.target.cellIndex - deltaIdx;
+
+            if (
+              isNaN(cellId) ||
+              cellId < 1 ||
+              row.restrictedCells.find((elt) => elt === cellId.toString())
+            ) {
+              return;
+            }
+
+            row[cellId] = !row[cellId];
+            row.modified = true;
+            row['_cellVariants'][cellId] = 'success';
+            this.saveDisabled = false;
+
+            if (row[cellId]) {
+              this.addWeekToIntervals(row, cellId);
+            } else {
+              this.removeWeekFromIntervals(row, cellId);
+            }
+
+            row.vacDates.sort((a, b) => {
+              return a.StartDate - b.StartDate;
+            });
+          },
+
+          addWeekToIntervals(row, cellId) {
+            let startOfInterval = moment(this.year, 'YYYY')
+              .add(cellId - 1, 'weeks')
+              .startOf('isoweek')
+              .toDate();
+            startOfInterval =
+              startOfInterval < this.yearStart
+                ? this.yearStart
+                : startOfInterval;
+            let endOfInterval = moment(this.year, 'YYYY')
+              .add(cellId - 1, 'weeks')
+              .endOf('isoweek')
+              .toDate();
+            endOfInterval =
+              endOfInterval > this.yearEnd ? this.yearEnd : endOfInterval;
+
+            let itemElement = {
+              StartDate: startOfInterval,
+              EndDate: endOfInterval,
+              DocPosted: false,
+            };
+            row.vacDates.push(itemElement);
+          },
+
+          removeWeekFromIntervals(row, cellId) {
+            //sweep line algorithm
+            let combinedArray = [];
+            let startOfInterval = moment(this.year, 'YYYY')
+              .add(cellId - 1, 'weeks')
+              .startOf('isoweek')
+              .add(-1, 'd')
+              .toDate();
+            startOfInterval =
+              startOfInterval < this.yearStart
+                ? this.yearStart
+                : startOfInterval;
+
+            let endOfInterval = moment(this.year, 'YYYY')
+              .add(cellId - 1, 'weeks')
+              .endOf('isoweek')
+              .startOf('day')
+              .toDate();
+            endOfInterval =
+              endOfInterval > this.yearEnd ? this.yearEnd : endOfInterval;
+            endOfInterval = moment(endOfInterval).add(1, 'd').toDate();
+
+            combinedArray.push({
+              value: startOfInterval,
+              start: true,
+              inclusion: false,
+            });
+            combinedArray.push({
+              value: endOfInterval,
+              start: false,
+              inclusion: false,
+            });
+
+            row.vacDates.forEach((element) => {
+              combinedArray.push({
+                value: element.StartDate,
+                start: true,
+                inclusion: true,
+              });
+
+              combinedArray.push({
+                value: element.EndDate,
+                start: false,
+                inclusion: true,
+              });
+            });
+
+            let include = 0;
+            let exclude = 0;
+            let openRange = 0;
+
+            let startDate = null;
+            let endDate = null;
+            let resultArray = [];
+
+            combinedArray.sort(function (a, b) {
+              return a.value - b.value;
+            });
+
+            combinedArray.forEach((element) => {
+              if (element.start && element.inclusion) {
+                include = 1;
+              } else if (!element.start && element.inclusion) {
+                include = 0;
+              } else if (element.start && !element.inclusion) {
+                exclude = 1;
+              } else if (!element.start && !element.inclusion) {
+                exclude = 0;
+              }
+
+              if (include == 1 && exclude == 0 && openRange == 0) {
+                startDate = element.value;
+                openRange = 1;
+              } else if (
+                (include == 1 && exclude == 1 && openRange == 1) ||
+                (include == 0 && exclude == 0 && openRange == 1)
+              ) {
+                endDate = element.value;
+                let itemElement = {
+                  StartDate: startDate,
+                  EndDate: endDate,
+                  DocPosted: false,
+                };
+                resultArray.push(itemElement);
+                startDate = null;
+                endDate = null;
+                openRange = 0;
+              }
+            });
+            row.vacDates = resultArray.slice();
+          },
+
+          checkIntervals(vacDatesArray) {
+            if (
+              vacDatesArray.find((element) => {
+                return element.StartDate > element.EndDate;
+              })
+            ) {
+              this.alertMessage =
+                'Исправьте ошибки в интервалах и попробуйте снова.';
+              this.dismissCountDown = 7;
+              throw 'Interval error';
+            }
+
+            let tempVacDatesArray = vacDatesArray.filter((element) => {
+              return element.StartDate != null && element.EndDate != null;
+            });
+
+            tempVacDatesArray.sort((a, b) => {
+              return a.StartDate - b.StartDate;
+            });
+
+            for (let index1 = 0; index1 < tempVacDatesArray.length; index1++) {
+              for (
+                let index2 = index1 + 1;
+                index2 < tempVacDatesArray.length;
+                index2++
+              ) {
+                if (
+                  (tempVacDatesArray[index1].StartDate >=
+                    tempVacDatesArray[index2].StartDate &&
+                    tempVacDatesArray[index1].StartDate <=
+                      tempVacDatesArray[index2].EndDate) ||
+                  (tempVacDatesArray[index1].EndDate >=
+                    tempVacDatesArray[index2].StartDate &&
+                    tempVacDatesArray[index1].EndDate <=
+                      tempVacDatesArray[index2].EndDate) ||
+                  tempVacDatesArray[index1].EndDate >
+                    tempVacDatesArray[index2].EndDate
+                ) {
+                  this.alertMessage =
+                    'Обнаружены пересекающиеся интервалы! Исправьте ошибки и попробуйте снова.';
+                  this.dismissCountDown = 7;
+                  throw 'Interval intersection error';
+                }
+              }
+            }
+          },
+
+          addDetailRow() {
+            if (this.viewOnly) {
+              return;
+            }
+            let itemElement = {
+              StartDate: null,
+              EndDate: null,
+              DocPosted: false,
+            };
+
+            this.vacDetailItems.push(itemElement);
+          },
+
+          deleteDetailRow(item, index) {
+            item.StartDate = null;
+            item.EndDate = null;
+          },
+
+          showDetails(item, index) {
+            this.detailsTitle =
+              item.fullName +
+              ', график отпусков' +
+              (this.viewOnly ? ' (только просмотр)' : '');
+            this.detailsItem = item;
+            this.vacDetailItems = [];
+
+            item.vacDates.forEach((element) => {
+              let itemElement = {
+                StartDate: element.StartDate,
+                EndDate: element.EndDate,
+                DocPosted: element.DocPosted,
+              };
+              this.vacDetailItems.push(itemElement);
+            });
+            this.$refs['details-modal'].show();
+          },
+
+          filterItems(row, filter) {
+            if (this.filterNamePos != '') {
+              if (
+                !(
+                  row.fullName.includes(this.filterNamePos) ||
+                  row.position.includes(this.filterNamePos)
+                )
+              ) {
+                return false;
+              }
+            }
+            if (this.prodTeamSelected != null) {
+              if (row.productTeam != this.prodTeamSelected) {
+                return false;
+              }
+            }
+            return true;
+          },
+
+          refreshData() {
+            this.year = null;
+            this.yearStart = null;
+            this.yearEnd = null;
+            this.descr = null;
+            this.filter = 0;
+            this.filterNamePos = '';
+            this.vacData = [];
+            this.outlined = true;
+            this.bordered = true;
+            this.small = true;
+            this.weeks = [];
+            this.fields = [];
+            this.items = [];
+            this.vacDetailItems = [];
+            this.detailsItem = null;
+            this.vacDetailfields = [];
+            this.saveDisabled = true;
+            this.viewOnly = false;
+            this.prodTeam = false;
+            this.prodTeamSelected = null;
+            this.prodTeamOptions = [];
+            this.detailsTitle = '';
+            this.dismissCountDown = 0;
+            this.alertMessage = '';
+
+            this.initState();
+          },
+
+          initState() {
+            axios
+              .get(
+                'http://127.0.0.1/DemoHRMCorp/hs/VacSched/from1c/~key~/~year~'
+              )
+              .then((response) => {
+                return response.data;
+              })
+              .then((jsonData) => {
+                this.prodTeam = jsonData.prodTeam;
+                this.prodTeamOptions = jsonData.ProdTeamsArray;
+                this.viewOnly = jsonData.ViewOnly == 1;
+                this.descr = jsonData.Descr;
+                moment.locale('ru');
+                this.year = new Date(
+                  jsonData.PlanningYear.slice(0, 4)
+                ).getFullYear();
+                this.yearStart = moment(this.year, 'YYYY')
+                  .startOf('year')
+                  .toDate();
+                this.yearEnd = moment(this.year, 'YYYY').endOf('year').toDate();
+                let startDate = moment(this.year, 'YYYY').startOf('year');
+                let endOfweek = moment(this.year, 'YYYY')
+                  .startOf('year')
+                  .endOf('isoWeek');
+                let endDate = moment(this.year, 'YYYY').endOf('year');
+                let labelPrefix = null;
+                this.weeks = [];
+
+                while (startDate <= endDate) {
+                  if (
+                    startDate.toDate().getDate() >
+                    (endOfweek < endDate ? endOfweek : endDate)
+                      .toDate()
+                      .getDate()
+                  ) {
+                    labelPrefix =
+                      startDate.clone().add(1, 'months').format('MMMM') + '\n';
+                  } else if (startDate.toDate().getDate() === 1) {
+                    labelPrefix = startDate.format('MMMM') + '\n';
+                  } else {
+                    labelPrefix = '\n';
+                  }
+                  this.weeks.push({
+                    label:
+                      labelPrefix +
+                      startDate.format('DD.MM') +
+                      '-' +
+                      (endOfweek < endDate ? endOfweek : endDate).format(
+                        'DD.MM'
+                      ),
+                    start: startDate.toDate(),
+                    end:
+                      endOfweek < endDate
+                        ? endOfweek.toDate()
+                        : endDate.toDate(),
+                  });
+
+                  startDate = startDate.startOf('isoWeek').add(1, 'w');
+                  endOfweek = endOfweek.add(1, 'w');
+                }
+
+                this.fields = [];
+                this.fields.push(
+                  {
+                    key: '_id',
+                    label: '№',
+                    sortable: true,
+                  },
+                  {
+                    key: 'fullName',
+                    label: 'Ф.И.О.',
+                    stickyColumn: true,
+                    sortable: true,
+                  },
+                  {
+                    key: 'position',
+                    label: 'Должность',
+                    sortable: true,
+                  }
+                );
+
+                if (this.prodTeam) {
+                  this.fields.push({
+                    key: 'productTeam',
+                    label: 'Продуктовая команда',
+                    sortable: true,
+                  });
+                }
+
+                this.weeks.forEach((element) => {
+                  this.fields.push({
+                    key: (this.weeks.indexOf(element) + 1).toString(),
+                    label: element.label,
+                    sortable: true,
+                  });
+                });
+                this.vacData = jsonData.DataArray;
+                let i = 1;
+                let newYearWeek = moment(this.yearStart).week();
+                this.vacData.forEach((element) => {
+                  let itemElement = {
+                    _id: i++,
+                    fullName: element.Employee,
+                    position: element.Position,
+                    employeeId: element.EmployeeId,
+                    modified: false,
+                    _rowVariant: '',
+                    restrictedCells: [],
+                    productTeam: element.ProductTeam,
+                    vacDates: element.VacDates,
+                  };
+                  itemElement['_cellVariants'] = {};
+                  this.fields.forEach((field) => {
+                    if (!isNaN(field.key)) {
+                      itemElement[field.key] = false;
+                    }
+                  });
+
+                  element.VacDates.forEach((vacElement) => {
+                    let intervalStart = moment(
+                      new Date(vacElement.StartDate)
+                    ).week();
+                    let intervalEnd = moment(
+                      new Date(vacElement.EndDate)
+                    ).week();
+
+                    if (newYearWeek > 1) {
+                      intervalStart =
+                        intervalStart == newYearWeek ? 1 : intervalStart + 1;
+                      intervalEnd =
+                        intervalEnd == newYearWeek ? 1 : intervalEnd + 1;
+                    }
+
+                    let elName = '';
+                    for (let i = intervalStart; i <= intervalEnd; i++) {
+                      elName = i.toString();
+                      itemElement[elName] = true;
+                      if (vacElement.DocPosted) {
+                        itemElement['_cellVariants'][elName] = 'secondary';
+                        itemElement['restrictedCells'].push(elName);
+                      }
+                    }
+                  });
+
+                  itemElement.vacDates.forEach((vacDate) => {
+                    vacDate.StartDate = moment(new Date(vacDate.StartDate))
+                      .startOf('day')
+                      .toDate();
+                    vacDate.EndDate = moment(new Date(vacDate.EndDate))
+                      .endOf('day')
+                      .toDate();
+                  });
+
+                  this.items.push(itemElement);
+                });
+
+                this.vacDetailfields.push(
+                  {
+                    key: 'startDate',
+                    label: 'Дата начала',
+                  },
+                  {
+                    key: 'endDate',
+                    label: 'Дата окончания',
+                  },
+                  {
+                    key: 'controls',
+                    label: '',
+                  }
+                );
+              });
+          },
+
+          saveData() {
+            let resultArray = [];
+            let filteredItems = this.items.filter((element) => {
+              return element.modified;
+            });
+
+            filteredItems.forEach((filteredElement) => {
+              let intervalElementsArray = filteredElement.vacDates.filter(
+                (intevalElement) => {
+                  return !intevalElement.DocPosted;
+                }
+              );
+
+              let intervalsResult = [];
+              intervalElementsArray.forEach((iElement) => {
+                intervalsResult.push({
+                  StartDate: moment(iElement.StartDate)
+                    .startOf('day')
+                    .toDate()
+                    .toISOString(),
+                  EndDate: moment(iElement.EndDate)
+                    .startOf('day')
+                    .toDate()
+                    .toISOString(),
+                });
+              });
+              resultArray.push({
+                id: filteredElement.employeeId,
+                intervals: intervalsResult,
+              });
+            });
+
+            let config = {
+              params: {
+                vacData: {
+                  vacArray: resultArray,
+                },
+              },
+            };
+
+            axios
+              .get(
+                'http://127.0.0.1/DemoHRMCorp/hs/VacSched/to1c/~key~/~year~',
+                config
+              )
+              .then(function (response) {
+                alert('Данные сохранены в ЗУП');
+              })
+              .catch(function (error) {
+                console.log(error);
+                alert('Не удалось сохранить данные.');
+              });
+          },
+        },
+
+        created() {
+          this.initState();
+        },
+      });
+    </script>
+  </body>
+</html>

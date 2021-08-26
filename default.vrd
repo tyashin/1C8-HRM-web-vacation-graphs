@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<point xmlns="http://v8.1c.ru/8.2/virtual-resource-system"
+		xmlns:xs="http://www.w3.org/2001/XMLSchema"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		base="/DemoHRMCorp"
+		ib="File=&quot;C:\Users\iddqd\Documents\1C\DemoHRMCorp&quot;;usr=&quot;robot&quot;;pwd=&quot;lmc2d&quot;;"
+		allowexecutescheduledjobs="">
+	
+	<httpServices >
+		<service name="тГрафикиОтпусков"
+				rootUrl="VacSched"
+				enable="true"
+				reuseSessions="autouse"
+				sessionMaxAge="20"
+				poolSize="10"
+				poolTimeout="5"/>
+	</httpServices>	
+</point>

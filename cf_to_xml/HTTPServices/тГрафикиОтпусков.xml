@@ -1,0 +1,107 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<MetaDataObject xmlns="http://v8.1c.ru/8.3/MDClasses" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:cmi="http://v8.1c.ru/8.2/managed-application/cmi" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xen="http://v8.1c.ru/8.3/xcf/enums" xmlns:xpr="http://v8.1c.ru/8.3/xcf/predef" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.11">
+	<HTTPService uuid="6a0a15c5-447e-4e66-9268-d447819d4135">
+		<Properties>
+			<Name>тГрафикиОтпусков</Name>
+			<Synonym>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Графики отпусков</v8:content>
+				</v8:item>
+			</Synonym>
+			<Comment/>
+			<RootURL>VacSched</RootURL>
+			<ReuseSessions>AutoUse</ReuseSessions>
+			<SessionMaxAge>20</SessionMaxAge>
+		</Properties>
+		<ChildObjects>
+			<URLTemplate uuid="9af2133c-84a0-4075-9bba-885301594e05">
+				<Properties>
+					<Name>ВебСтраницаГрафиков</Name>
+					<Synonym>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Веб-страница графиков</v8:content>
+						</v8:item>
+					</Synonym>
+					<Comment/>
+					<Template>/data/{key}/{year}</Template>
+				</Properties>
+				<ChildObjects>
+					<Method uuid="a42a8bbc-bb78-4a6a-ba05-054ed5fe82ff">
+						<Properties>
+							<Name>ПолучитьСтраницуРедактированияГрафиков</Name>
+							<Synonym>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Получить страницу редактирования графиков</v8:content>
+								</v8:item>
+							</Synonym>
+							<Comment/>
+							<HTTPMethod>GET</HTTPMethod>
+							<Handler>СтраницаГрафиковПолучитьСтраницуРедактированияГрафиков</Handler>
+						</Properties>
+					</Method>
+				</ChildObjects>
+			</URLTemplate>
+			<URLTemplate uuid="a022df72-5c44-4095-9bf2-5761814ed117">
+				<Properties>
+					<Name>ПолучениеГрафиковИз1С</Name>
+					<Synonym>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Получение графиков из 1С</v8:content>
+						</v8:item>
+					</Synonym>
+					<Comment/>
+					<Template>/from1c/{key}/{year}</Template>
+				</Properties>
+				<ChildObjects>
+					<Method uuid="901357b4-967f-47ae-a512-d9374d470a34">
+						<Properties>
+							<Name>ПолучитьДанныеГрафикаОтпусковИз1С</Name>
+							<Synonym>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Получить данные графика отпусков из 1С</v8:content>
+								</v8:item>
+							</Synonym>
+							<Comment/>
+							<HTTPMethod>GET</HTTPMethod>
+							<Handler>ПолучитьДанныеГрафикаОтпусковИз1С</Handler>
+						</Properties>
+					</Method>
+				</ChildObjects>
+			</URLTemplate>
+			<URLTemplate uuid="65919d3a-97b4-4bda-81e5-22e1ab172dca">
+				<Properties>
+					<Name>ОтправкаГрафиковВ1С</Name>
+					<Synonym>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Отправка графиков в1 С</v8:content>
+						</v8:item>
+					</Synonym>
+					<Comment/>
+					<Template>/to1c/{key}/{year}</Template>
+				</Properties>
+				<ChildObjects>
+					<Method uuid="76689bc7-8686-42e7-8b9f-95a7c0709407">
+						<Properties>
+							<Name>ОтправитьДанныеГрафикаОтпусковВ1С</Name>
+							<Synonym>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Отправить данные графика отпусков в1 С</v8:content>
+								</v8:item>
+							</Synonym>
+							<Comment/>
+							<HTTPMethod>GET</HTTPMethod>
+							<Handler>ОтправитьДанныеГрафикаОтпусковВ1С</Handler>
+						</Properties>
+					</Method>
+				</ChildObjects>
+			</URLTemplate>
+		</ChildObjects>
+	</HTTPService>
+</MetaDataObject>
