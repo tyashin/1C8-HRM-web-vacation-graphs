@@ -4,7 +4,7 @@
 	<setForAttributesByDefault>true</setForAttributesByDefault>
 	<independentRightsOfChildObjects>false</independentRightsOfChildObjects>
 	<object>
-		<name>Configuration.Конфигурация</name>
+		<name>Configuration.VacationGraphs</name>
 		<right>
 			<name>WebClient</name>
 			<value>true</value>
